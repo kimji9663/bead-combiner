@@ -3,64 +3,118 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>비즈 팔찌 색상 조합 미리보기</title>
+<title>POPBEAD ★ 비즈 팔찌 색상 조합 미리보기</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;background:#f6f2ec;color:#33302b}
-  header{padding:22px 20px 6px;text-align:center}
-  header h1{margin:0;font-size:24px;letter-spacing:.02em}
-  header p{margin:6px 0 0;color:#8a8175;font-size:14px}
-  main{display:grid;grid-template-columns:250px 1fr 280px;gap:16px;max-width:1180px;margin:16px auto;padding:0 16px 28px}
-  .card{background:#fffdf9;border:1px solid #e7ded2;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(90,75,55,.07)}
-  .card h2{margin:0 0 12px;font-size:15px}
-  .palette{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:560px;overflow-y:auto;padding-right:4px}
-  .swatch{border:1px solid #e3d9cb;background:#fff;border-radius:14px;padding:8px 4px;cursor:pointer;text-align:center}
-  .swatch:hover{border-color:#b8a88f}
-  .swatch .dot{width:34px;height:34px;margin:0 auto 5px;border-radius:50%;box-shadow:inset -5px -7px 10px rgba(0,0,0,.18),inset 6px 8px 10px rgba(255,255,255,.75),0 2px 5px rgba(0,0,0,.15)}
-  .swatch span{font-size:11px;color:#6f6659;display:block;line-height:1.3}
+  :root{--yellow:#FFE600;--pink:#FF2E9A;--green:#00C853;--blue:#00B0FF;--purple:#AA00FF;--orange:#FF6D00;--ink:#111}
+  body{margin:0;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:var(--ink);
+    background:var(--yellow);
+    background-image:radial-gradient(rgba(17,17,17,.14) 2px,transparent 2.5px),radial-gradient(rgba(255,255,255,.55) 2px,transparent 2.5px);
+    background-size:56px 56px,56px 56px;background-position:0 0,28px 28px}
+  header{padding:30px 20px 4px;text-align:center;position:relative}
+  .logo{display:inline-block;background:var(--ink);color:#fff;font-weight:900;letter-spacing:.14em;
+    padding:6px 18px;border-radius:999px;border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(17,17,17,.85);
+    transform:rotate(-2deg);font-size:14px}
+  .logo .star{color:var(--yellow)}
+  header h1{margin:16px 0 0;font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:-.02em;line-height:1.15}
+  header h1 .hl{background:var(--pink);color:#fff;padding:0 12px;border:3px solid var(--ink);border-radius:999px;
+    box-shadow:4px 4px 0 var(--ink);display:inline-block;transform:rotate(-1.5deg)}
+  header p{margin:14px 0 0;font-size:15px;font-weight:700}
+  header p .en{letter-spacing:.08em}
+  .badge{display:inline-block;margin-top:12px;background:#fff;border:3px solid var(--ink);border-radius:999px;
+    padding:4px 14px;font-size:12px;font-weight:900;letter-spacing:.06em;transform:rotate(2deg);box-shadow:3px 3px 0 var(--ink)}
+  .badge b{color:var(--pink)}
+  main{display:grid;grid-template-columns:260px 1fr 290px;gap:20px;max-width:1200px;margin:22px auto;padding:0 16px 36px;align-items:start}
+  .card{background:#fff;border:3px solid var(--ink);border-radius:26px;padding:18px;box-shadow:6px 6px 0 var(--ink)}
+  .card h2{margin:0 0 12px;font-size:16px;font-weight:900}
+  .card h2 .en{display:block;font-size:11px;letter-spacing:.14em;color:var(--pink);margin-bottom:2px}
+  .palette{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:560px;overflow-y:auto;padding:4px 6px 8px 2px}
+  .swatch{border:2.5px solid var(--ink);background:#fff;border-radius:16px;padding:8px 4px;cursor:pointer;text-align:center;
+    box-shadow:3px 3px 0 var(--ink);font-family:inherit;transition:transform .08s,box-shadow .08s}
+  .swatch:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .swatch:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .swatch .dot{width:34px;height:34px;margin:0 auto 5px;border-radius:50%;border:2px solid var(--ink);
+    box-shadow:inset -5px -7px 10px rgba(0,0,0,.18),inset 6px 8px 10px rgba(255,255,255,.75)}
+  .swatch span{font-size:11px;font-weight:700;display:block;line-height:1.3}
   .preview-wrap{display:flex;flex-direction:column;align-items:center}
-  svg{width:min(440px,86vw);height:auto}
-  .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-  button.tool,select{border:1px solid #d8cbb8;background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;color:#4a443b}
-  button.tool:hover{background:#f3ecdf}
-  .summary{display:flex;gap:18px;justify-content:center;margin-top:14px;font-size:14px;color:#6f6659;flex-wrap:wrap}
-  .summary b{color:#33302b;font-size:16px}
-  .selected-tools{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:#6f6659}
+  .blob-wrap{position:relative;width:min(460px,88vw)}
+  .blob-wrap::before{content:"";position:absolute;inset:4% 2%;background:var(--pink);border:3px solid var(--ink);
+    border-radius:58% 42% 55% 45%/52% 58% 42% 48%;box-shadow:5px 5px 0 var(--ink)}
+  .blob-wrap svg{position:relative;z-index:1;width:100%;height:auto;display:block}
+  .deco{position:absolute;z-index:2;font-weight:900;pointer-events:none}
+  .deco.s1{top:2%;left:4%;font-size:34px;color:var(--blue);-webkit-text-stroke:2px var(--ink);transform:rotate(-14deg)}
+  .deco.s2{bottom:5%;right:3%;font-size:28px;color:var(--green);-webkit-text-stroke:2px var(--ink);transform:rotate(12deg)}
+  .deco.s3{top:8%;right:6%;font-size:20px;color:#fff;-webkit-text-stroke:1.5px var(--ink)}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+  button.tool,select{border:3px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;font-size:13px;
+    font-weight:900;cursor:pointer;color:var(--ink);font-family:inherit;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  button.tool:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  button.tool:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  #fillBtn{background:var(--pink);color:#fff}
+  #randomBtn{background:var(--green);color:#fff}
+  #saveBtn{background:var(--blue);color:#fff}
+  #shareBtn{background:var(--purple);color:#fff}
+  .summary{display:flex;gap:10px;justify-content:center;margin-top:16px;font-size:13px;font-weight:700;flex-wrap:wrap}
+  .summary span{background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:5px 14px;box-shadow:3px 3px 0 var(--ink)}
+  .summary b{font-size:16px;font-weight:900}
+  .summary .price b{color:var(--pink)}
+  .selected-tools{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;font-weight:700}
   .selected-tools label{display:flex;align-items:center;gap:5px;cursor:pointer}
-  #deleteCheckedBtn{margin-left:auto;border:1px solid #d8b8b3;background:#fdf3f2;color:#9a4438;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
-  #deleteCheckedBtn:disabled{opacity:.45;cursor:default}
-  .chip input[type=checkbox]{margin:0;cursor:pointer}
+  .selected-tools input[type=checkbox],.chip input[type=checkbox]{width:16px;height:16px;accent-color:var(--pink);cursor:pointer}
+  #deleteCheckedBtn{margin-left:auto;border:2.5px solid var(--ink);background:var(--orange);color:#fff;border-radius:999px;
+    padding:6px 14px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  #deleteCheckedBtn:disabled{opacity:.4;cursor:default;box-shadow:none}
+  .chip input[type=checkbox]{margin:0}
   .chip.dragging{opacity:.5;cursor:grabbing}
-  .chip.drop-target{outline:2px solid #b8a88f;outline-offset:1px}
-  .selected{display:flex;flex-direction:column;flex-wrap:nowrap;gap:7px;min-height:40px}
-  .chip{display:flex;align-items:center;gap:5px;width:100%;cursor:grab;touch-action:none;user-select:none;border:1px solid #e3d9cb;border-radius:999px;padding:4px 6px 4px 5px;background:#fff;font-size:12px}
-  .chip .dot{width:18px;height:18px;border-radius:50%;box-shadow:inset -3px -4px 6px rgba(0,0,0,.18),inset 3px 4px 6px rgba(255,255,255,.8)}
-  .chip button{border:none;background:none;cursor:pointer;color:#a39a8b;font-size:13px;padding:0 2px;margin-left:auto}
-  .chip button:hover{color:#333}
-  .empty{color:#b0a695;font-size:13px}
-  .row{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:13px;color:#6f6659}
-  .tabs{display:flex;gap:6px;margin-bottom:14px}
-  .tab-btn{flex:1;border:1px solid #d8cbb8;background:#fff;border-radius:12px;padding:9px 4px;font-size:13px;cursor:pointer;color:#6f6659}
-  .tab-btn.active{background:#4a443b;color:#fff;border-color:#4a443b;font-weight:600}
+  .chip.drop-target{outline:3px solid var(--pink);outline-offset:2px}
+  .selected{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;min-height:40px}
+  .chip{display:flex;align-items:center;gap:6px;width:100%;cursor:grab;touch-action:none;user-select:none;
+    border:2.5px solid var(--ink);border-radius:999px;padding:5px 8px 5px 7px;background:#fff;font-size:12px;font-weight:700;
+    box-shadow:3px 3px 0 var(--ink)}
+  .chip .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);flex:none;
+    box-shadow:inset -3px -4px 6px rgba(0,0,0,.18),inset 3px 4px 6px rgba(255,255,255,.8)}
+  .chip button{border:none;background:none;cursor:pointer;color:var(--ink);font-size:15px;font-weight:900;padding:0 3px;margin-left:auto;font-family:inherit}
+  .chip button:hover{color:var(--pink)}
+  .empty{font-size:13px;font-weight:700;background:#FFF3B0;border:2.5px dashed var(--ink);border-radius:16px;padding:12px;text-align:center}
+  .row{display:flex;gap:8px;align-items:center;margin:14px 0;font-size:13px;font-weight:900}
+  .row label .en{display:block;font-size:10px;letter-spacing:.12em;color:var(--purple)}
+  .row select{margin-left:auto;padding:6px 12px;box-shadow:2px 2px 0 var(--ink)}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tab-btn{flex:1;border:3px solid var(--ink);background:#fff;border-radius:999px;padding:9px 4px;font-size:13px;
+    font-weight:900;cursor:pointer;color:var(--ink);font-family:inherit;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .tab-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .tab-btn.active{color:#fff}
+  .tab-btn[data-tab="basic"].active{background:var(--pink)}
+  .tab-btn[data-tab="bear"].active{background:var(--green)}
+  .tab-btn[data-tab="heart"].active{background:var(--purple)}
   .tab-panel{display:none}
   .tab-panel.active{display:block}
-  .shapes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-  .shape-btn{border:1px solid #d8cbb8;background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;color:#4a443b}
-  .shape-btn.active{background:#4a443b;color:#fff;border-color:#4a443b}
-  .bear-group{font-size:12px;color:#8a8175;margin:10px 0 6px}
-  .bear-row{display:flex;flex-wrap:wrap;gap:7px}
-  .bear-swatch{width:40px;height:40px;border:1px solid #e3d9cb;background:#fff;border-radius:12px;cursor:pointer;padding:4px}
-  .bear-swatch:hover{border-color:#b8a88f}
+  .shapes{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .shape-btn{border:2.5px solid var(--ink);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;
+    font-weight:900;cursor:pointer;color:var(--ink);font-family:inherit;box-shadow:2px 2px 0 var(--ink)}
+  .shape-btn.active{background:var(--ink);color:var(--yellow)}
+  .bear-group{display:inline-block;font-size:12px;font-weight:900;background:#FFF3B0;border:2.5px solid var(--ink);
+    border-radius:999px;padding:3px 12px;margin:12px 0 8px;transform:rotate(-1deg)}
+  .bear-row{display:flex;flex-wrap:wrap;gap:8px}
+  .bear-swatch{width:44px;height:44px;border:2.5px solid var(--ink);background:#fff;border-radius:14px;cursor:pointer;
+    padding:4px;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .bear-swatch:hover{transform:translate(-1px,-1px) rotate(-2deg);box-shadow:4px 4px 0 var(--ink)}
+  .bear-swatch:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
   .bear-swatch svg{width:100%;height:100%}
-  .hint{font-size:12px;color:#a39a8b;line-height:1.6;margin-top:12px}
-  #error{display:none;margin:16px auto;max-width:700px;background:#fdf0ef;border:1px solid #e5b8b3;color:#8a3a32;border-radius:12px;padding:14px 18px;font-size:14px}
+  .hint{font-size:12px;font-weight:700;line-height:1.65;margin-top:14px;background:#FFF8D6;
+    border:2.5px solid var(--ink);border-radius:16px;padding:10px 12px}
+  #error{display:none;margin:16px auto;max-width:700px;background:#fff;border:3px solid var(--ink);color:#C40000;
+    border-radius:18px;padding:14px 18px;font-size:14px;font-weight:700;box-shadow:5px 5px 0 var(--ink)}
+  :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
   @media(max-width:900px){main{grid-template-columns:1fr}.palette{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 <header>
-  <h1>비즈 팔찌 색상 조합</h1>
-  <p>색상을 눌러 비즈를 추가하고, 나만의 조합을 미리 보세요.</p>
+  <div class="logo"><span class="star">★</span> popbead <span class="star">★</span></div>
+  <h1>오늘 기분대로 <span class="hl">조합해봐!</span></h1>
+  <p><span class="en">make your own bracelet</span> · 색상을 눌러 비즈를 추가하고, 나만의 조합을 미리 보세요.</p>
+  <div class="badge">★ <b>custom</b> bead bracelet ★</div>
 </header>
 <div id="error"></div>
 <main>
@@ -71,9 +125,9 @@
       <button class="tab-btn" data-tab="heart" role="tab">하트</button>
     </div>
     <div class="tab-panel active" id="panel-basic">
-      <h2>비즈 형태</h2>
+      <h2><span class="en">bead shape</span>비즈 형태</h2>
       <div class="shapes" id="shapes"></div>
-      <h2>비즈 색상</h2>
+      <h2><span class="en">bead colors</span>비즈 색상</h2>
       <div class="palette" id="palette"></div>
     </div>
     <div class="tab-panel" id="panel-bear">
@@ -84,7 +138,7 @@
       <div class="bear-row" id="heartPalette"></div>
     </div>
     <div class="row">
-      <label for="beadSize">비즈 크기</label>
+      <label for="beadSize"><span class="en">bead size</span>비즈 크기</label>
       <select id="beadSize">
         <option value="6">6mm</option>
         <option value="8" selected>8mm</option>
@@ -92,7 +146,7 @@
       </select>
     </div>
     <div class="row">
-      <label for="wrist">손목 둘레</label>
+      <label for="wrist"><span class="en">wrist size</span>손목 둘레</label>
       <select id="wrist">
         <option value="14">14cm</option>
         <option value="15">15cm</option>
@@ -105,12 +159,17 @@
   </section>
 
   <section class="card preview-wrap">
-    <h2 style="align-self:flex-start">미리보기</h2>
-    <svg id="preview" viewBox="0 0 440 440" role="img" aria-label="비즈 팔찌 미리보기"></svg>
+    <h2 style="align-self:flex-start"><span class="en">preview</span>미리보기 ★</h2>
+    <div class="blob-wrap">
+      <span class="deco s1" aria-hidden="true">★</span>
+      <span class="deco s2" aria-hidden="true">★</span>
+      <span class="deco s3" aria-hidden="true">★</span>
+      <svg id="preview" viewBox="0 0 440 440" role="img" aria-label="비즈 팔찌 미리보기"></svg>
+    </div>
     <div class="summary">
       <span>비즈 <b id="count">0</b>개</span>
       <span>예상 둘레 <b id="length">0</b>cm</span>
-      <span>비즈 가격 <b id="price">0</b>원</span>
+      <span class="price">비즈 가격 <b id="price">0</b>원</span>
     </div>
     <div class="tools">
       <button class="tool" id="fillBtn">둘레만큼 채우기</button>
@@ -122,7 +181,7 @@
   </section>
 
   <section class="card">
-    <h2>선택한 비즈</h2>
+    <h2><span class="en">my beads</span>선택한 비즈</h2>
     <div class="selected-tools">
       <label><input type="checkbox" id="checkAll"/> 전체 선택</label>
       <span id="checkedCount"></span>
@@ -386,7 +445,7 @@ function render(){
       +'</radialGradient>';
   });
   html+='</defs>';
-  html+='<circle cx="'+cx+'" cy="'+cy+'" r="'+ringR+'" fill="none" stroke="#cbbfa9" stroke-width="3"/>';
+  html+='<circle cx="'+cx+'" cy="'+cy+'" r="'+ringR+'" fill="none" stroke="#111111" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>';
   var n=selection.length;
   selection.forEach(function(item,i){
     var a=(Math.PI*2*i/Math.max(n,1))-Math.PI/2;
@@ -395,7 +454,7 @@ function render(){
     html+='<circle cx="'+(x-beadR*0.34).toFixed(1)+'" cy="'+(y-beadR*0.38).toFixed(1)+'" r="'+(beadR*0.18).toFixed(1)+'" fill="#ffffff" opacity="0.65"/>';
   });
   if(n===0){
-    html+='<text x="220" y="226" text-anchor="middle" fill="#b0a695" font-size="16">색상을 눌러 비즈를 추가해 보세요</text>';
+    html+='<text x="220" y="226" text-anchor="middle" fill="#111111" font-size="16" font-weight="700">색상을 눌러 비즈를 추가해 보세요</text>';
   }
   svg.innerHTML=html;
 
@@ -501,7 +560,8 @@ document.getElementById('saveBtn').addEventListener('click',function(){
   var canvas=document.createElement('canvas');
   canvas.width=880; canvas.height=880;
   var ctx=canvas.getContext('2d');
-  ctx.fillStyle='#fffdf9'; ctx.fillRect(0,0,880,880);
+  ctx.fillStyle='#FFE600'; ctx.fillRect(0,0,880,880);
+  ctx.beginPath(); ctx.arc(440,440,372,0,Math.PI*2); ctx.fillStyle='#FF2E9A'; ctx.fill(); ctx.lineWidth=7; ctx.strokeStyle='#111111'; ctx.stroke();
   var cx=440, cy=440, ringR=316, beadR=size*5.2;
   ctx.beginPath(); ctx.arc(cx,cy,ringR,0,Math.PI*2);
   ctx.strokeStyle='#cbbfa9'; ctx.lineWidth=6; ctx.stroke();
