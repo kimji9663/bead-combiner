@@ -75,6 +75,10 @@
     box-shadow:inset -3px -4px 6px rgba(0,0,0,.18),inset 3px 4px 6px rgba(255,255,255,.8)}
   .chip button{border:none;background:none;cursor:pointer;color:var(--ink);font-size:15px;font-weight:900;padding:0 3px;margin-left:auto;font-family:inherit}
   .chip button:hover{color:var(--pink)}
+  .chip .size-btn{margin-left:2px;border:2px solid var(--ink);background:#FFF3B0;border-radius:999px;
+    padding:1px 8px;font-size:11px;box-shadow:2px 2px 0 var(--ink)}
+  .chip .size-btn:hover{color:var(--ink);background:var(--yellow)}
+  .chip .del-btn{margin-left:auto}
   .empty{font-size:13px;font-weight:700;background:#FFF3B0;border:2.5px dashed var(--ink);border-radius:16px;padding:12px;text-align:center}
   .row{display:flex;gap:8px;align-items:center;margin:14px 0;font-size:13px;font-weight:900}
   .row label .en{display:block;font-size:10px;letter-spacing:.12em;color:var(--purple)}
@@ -138,7 +142,7 @@
       <div class="bear-row" id="heartPalette"></div>
     </div>
     <div class="row">
-      <label for="beadSize"><span class="en">bead size</span>비즈 크기</label>
+      <label for="beadSize"><span class="en">bead size</span>추가할 크기</label>
       <select id="beadSize">
         <option value="6">6mm</option>
         <option value="8" selected>8mm</option>
@@ -188,7 +192,7 @@
       <button id="deleteCheckedBtn" disabled>선택 삭제</button>
     </div>
     <div class="selected" id="selected"></div>
-    <p class="hint">칩을 드래그해서 순서를 바꾸고, × 로 지울 수 있어요. 형태를 고른 뒤 색상을 누르면 그 형태로 추가됩니다. 색상을 다시 누르면 뒤에 추가돼요.</p>
+    <p class="hint">칩을 드래그해서 순서를 바꾸고, × 로 지울 수 있어요. 크기와 형태를 고른 뒤 색상을 누르면 그 크기·형태로 추가돼서, 6·8·10mm를 섞어 조합할 수 있어요. 칩의 mm 버튼을 누르면 그 비즈 크기만 바꿀 수 있습니다.</p>
   </section>
 </main>
 
@@ -269,9 +273,20 @@ var SHAPES=[
 ];
 var shapeName={}; SHAPES.forEach(function(s){shapeName[s.id]=s.name;});
 var currentShape='round';
+var SIZES=[6,8,10];
+function itemLen(item){
+  if(item.shape==='heart') return 14;
+  if(byId[item.id].len) return byId[item.id].len;
+  return item.size||8;
+}
+function itemSize(item){ return item.size||8; }
+function beadRadius(item,scale){
+  var basic=!byId[item.id].len&&item.shape!=='heart';
+  return (basic?itemSize(item):8)*scale;
+}
 var checked=new Set();
 var selection=['P2','W1','B5','G4','Y2','Z1','P2','W1','B5','G4','Y2','Z1','P2','W1','B5','G4','Y2','Z1','P2','W1']
-  .map(function(id){return {id:id,shape:'round'};});
+  .map(function(id){return {id:id,shape:'round',size:8};});
 var shapesBox=document.getElementById('shapes');
 SHAPES.filter(function(s){return s.id!=='bearL'&&s.id!=='bearS';}).forEach(function(s){
   var btn=document.createElement('button');
@@ -291,7 +306,7 @@ BEADS.forEach(function(b){
   btn.className='swatch';
   btn.setAttribute('aria-label',b.name+' 비즈 추가');
   btn.innerHTML='<div class="dot" style="background:radial-gradient(circle at 32% 28%, #ffffffcc, transparent 42%), '+b.hex+'"></div><span>'+b.name+'</span><span>('+b.code+')</span>';
-  btn.addEventListener('click',function(){selection.push({id:b.id,shape:currentShape});render();});
+  btn.addEventListener('click',function(){selection.push({id:b.id,shape:currentShape,size:Number(document.getElementById('beadSize').value)});render();});
   palette.appendChild(btn);
 });
 
@@ -431,10 +446,8 @@ document.getElementById('deleteCheckedBtn').addEventListener('click',function(){
 });
 
 function render(){
-  var size=Number(document.getElementById('beadSize').value);
   var svg=document.getElementById('preview');
   var cx=220, cy=220, ringR=158;
-  var beadR=size*2.6;
   var html='<defs>';
   Object.keys(byId).forEach(function(k){ var b=byId[k];
     html+='<radialGradient id="g-'+b.id+'" cx="35%" cy="30%" r="80%">'
@@ -447,8 +460,13 @@ function render(){
   html+='</defs>';
   html+='<circle cx="'+cx+'" cy="'+cy+'" r="'+ringR+'" fill="none" stroke="#111111" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>';
   var n=selection.length;
+  var lens=selection.map(itemLen);
+  var totalArc=lens.reduce(function(a,b){return a+b;},0)||1;
+  var cum=0;
   selection.forEach(function(item,i){
-    var a=(Math.PI*2*i/Math.max(n,1))-Math.PI/2;
+    var beadR=beadRadius(item,2.6);
+    var a=(Math.PI*2*(cum+lens[i]/2)/totalArc)-Math.PI/2;
+    cum+=lens[i];
     var x=cx+ringR*Math.cos(a), y=cy+ringR*Math.sin(a);
     html+=shapeSVG(item,x,y,beadR,a*180/Math.PI+90);
     html+='<circle cx="'+(x-beadR*0.34).toFixed(1)+'" cy="'+(y-beadR*0.38).toFixed(1)+'" r="'+(beadR*0.18).toFixed(1)+'" fill="#ffffff" opacity="0.65"/>';
@@ -466,12 +484,19 @@ function render(){
       var b=byId[item.id];
       var chip=document.createElement('span');
       chip.className='chip';
-      chip.innerHTML='<input type="checkbox" class="chip-check" '+(checked.has(i)?'checked':'')+' aria-label="삭제할 비즈 선택"/><span class="dot" style="background:'+b.hex+'"></span>'+b.name+' '+shapeName[item.shape]
-        +'<button data-act="del" aria-label="삭제">×</button>';
+      var basic=!b.len&&item.shape!=='heart';
+      var dotPx=basic?Math.round(itemSize(item)*2.2):18;
+      chip.innerHTML='<input type="checkbox" class="chip-check" '+(checked.has(i)?'checked':'')+' aria-label="삭제할 비즈 선택"/><span class="dot" style="background:'+b.hex+';width:'+dotPx+'px;height:'+dotPx+'px"></span>'+b.name+' '+shapeName[item.shape]
+        +(basic?'<button class="size-btn" data-act="size" aria-label="비즈 크기 바꾸기">'+itemSize(item)+'mm</button>':'')
+        +'<button class="del-btn" data-act="del" aria-label="삭제">×</button>';
       chip.querySelectorAll('button').forEach(function(btn){
         btn.addEventListener('click',function(){
           var act=btn.getAttribute('data-act');
           if(act==='del'){selection.splice(i,1);checked.clear();}
+          if(act==='size'){
+            var cur=SIZES.indexOf(itemSize(selection[i]));
+            selection[i].size=SIZES[(cur+1)%SIZES.length];
+          }
           render();
         });
       });
@@ -524,51 +549,60 @@ function render(){
   updateCheckedTools();
   var total=selection.reduce(function(s,item){return s+(item.shape==='heart'?50:byId[item.id].price);},0);
   document.getElementById('count').textContent=n;
-  var totalLen=selection.reduce(function(s,item){return s+(item.shape==='heart'?14:(byId[item.id].len||size));},0);
+  var totalLen=selection.reduce(function(s,item){return s+itemLen(item);},0);
   document.getElementById('length').textContent=(totalLen/10).toFixed(1);
   document.getElementById('price').textContent=total.toLocaleString('ko-KR');
 }
 
-document.getElementById('beadSize').addEventListener('change',render);
 document.getElementById('clearBtn').addEventListener('click',function(){selection=[];checked.clear();render();});
 document.getElementById('randomBtn').addEventListener('click',function(){
   var size=Number(document.getElementById('beadSize').value);
   var wrist=Number(document.getElementById('wrist').value);
   var target=Math.max(8,Math.round(wrist*10/size));
   selection=[]; checked.clear();
-  for(var i=0;i<target;i++) selection.push({id:BEADS[Math.floor(Math.random()*BEADS.length)].id,shape:currentShape});
+  for(var i=0;i<target;i++) selection.push({id:BEADS[Math.floor(Math.random()*BEADS.length)].id,shape:currentShape,size:size});
   render();
 });
 document.getElementById('fillBtn').addEventListener('click',function(){
   if(selection.length===0) return;
-  var size=Number(document.getElementById('beadSize').value);
   var wrist=Number(document.getElementById('wrist').value);
-  var target=Math.max(8,Math.round(wrist*10/size));
   var pattern=selection.slice();
   selection=[]; checked.clear();
-  for(var i=0;i<target;i++) selection.push(pattern[i%pattern.length]);
+  var filled=0, idx=0;
+  while(filled<wrist*10&&selection.length<80){
+    var src=pattern[idx%pattern.length];
+    var copy={id:src.id,shape:src.shape};
+    if(src.size) copy.size=src.size;
+    selection.push(copy);
+    filled+=itemLen(copy);
+    idx++;
+  }
   render();
 });
 document.getElementById('shareBtn').addEventListener('click',function(){
-  var url=location.href.split('#')[0]+'#'+selection.map(function(it){return it.id+':'+it.shape;}).join(',');
+  var url=location.href.split('#')[0]+'#'+selection.map(function(it){return it.id+':'+it.shape+(it.size?':'+it.size:'');}).join(',');
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(function(){alert('조합 링크를 복사했어요.');});
   }else{ prompt('아래 링크를 복사하세요.',url); }
 });
 document.getElementById('saveBtn').addEventListener('click',function(){
-  var size=Number(document.getElementById('beadSize').value);
   var canvas=document.createElement('canvas');
   canvas.width=880; canvas.height=880;
   var ctx=canvas.getContext('2d');
   ctx.fillStyle='#FFE600'; ctx.fillRect(0,0,880,880);
   ctx.beginPath(); ctx.arc(440,440,372,0,Math.PI*2); ctx.fillStyle='#FF2E9A'; ctx.fill(); ctx.lineWidth=7; ctx.strokeStyle='#111111'; ctx.stroke();
-  var cx=440, cy=440, ringR=316, beadR=size*5.2;
+  var cx=440, cy=440, ringR=316;
   ctx.beginPath(); ctx.arc(cx,cy,ringR,0,Math.PI*2);
   ctx.strokeStyle='#cbbfa9'; ctx.lineWidth=6; ctx.stroke();
   var n=selection.length;
+  var lens=selection.map(itemLen);
+  var totalArc=lens.reduce(function(a,b){return a+b;},0)||1;
+  var cum=0;
   selection.forEach(function(item,i){
     var b=byId[item.id];
-    var a=(Math.PI*2*i/Math.max(n,1))-Math.PI/2;
+    var beadR=beadRadius(item,5.2);
+    var a=(Math.PI*2*(cum+lens[i]/2)/totalArc)-Math.PI/2;
+    cum+=lens[i];
     var x=cx+ringR*Math.cos(a), y=cy+ringR*Math.sin(a);
     var grad=ctx.createRadialGradient(x-beadR*0.35,y-beadR*0.4,beadR*0.15,x,y,beadR);
     grad.addColorStop(0,'#ffffff');
@@ -635,7 +669,7 @@ document.querySelectorAll('.tab-btn').forEach(function(btn){
 if(location.hash.length>1){
   var items=location.hash.slice(1).split(',').map(function(part){
     var bits=part.split(':');
-    return byId[bits[0]]?{id:bits[0],shape:shapeName[bits[1]]?bits[1]:'round'}:null;
+    return byId[bits[0]]?{id:bits[0],shape:shapeName[bits[1]]?bits[1]:'round',size:SIZES.indexOf(Number(bits[2]))>=0?Number(bits[2]):8}:null;
   }).filter(Boolean);
   if(items.length) selection=items;
 }
